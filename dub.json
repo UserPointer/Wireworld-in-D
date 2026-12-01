@@ -1,0 +1,1 @@
+{"libs" : ["raylib"], "lflags-posix" : ["-L."], "lflags-osx" : ["-rpath", "@executable_path/"], "lflags-linux" : ["-rpath=$$ORIGIN"], "name" : "wireworld", "dependencies" : {"raylib-d" : "~>6.2.0"}, "authors" : ["UserPointer"], "copyright" : "Copyright © 2026, UserPointer", "license" : "MIT"}
