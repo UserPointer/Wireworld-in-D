@@ -9,6 +9,9 @@ const size_t GRID_HEIGHT = 30;
 const size_t WIDTH = GRID_WIDTH * CELL_SIZE;
 const size_t HEIGHT = GRID_HEIGHT * CELL_SIZE;
 
+const float MAX_TIMER_UPDATE = 2.0f;
+const float MIN_TIMER_UPDATE = 0.1f;
+
 enum CellState {
 	EMPTY         = Colors.BLACK,
 	WIRE          = Colors.YELLOW,
@@ -64,6 +67,27 @@ void creatingNewGeneration(ref CellState[WIDTH][HEIGHT] currentGeneration) {
 	}
 }
 
+void editing(ref CellState[WIDTH][HEIGHT] currentGeneration) {
+	Vector2 position = GetMousePosition();
+	const int y = cast(int)(position.y / CELL_SIZE);
+	const int x = cast(int)(position.x / CELL_SIZE);
+
+	if(y < GRID_HEIGHT && x < GRID_WIDTH) {
+		if(IsKeyDown(KeyboardKey.KEY_ONE)) {
+			currentGeneration[y][x] = CellState.EMPTY;
+		}	
+		else if(IsKeyDown(KeyboardKey.KEY_TWO)) {
+			currentGeneration[y][x] = CellState.WIRE;
+		}	
+		else if(IsKeyDown(KeyboardKey.KEY_THREE)) {
+			currentGeneration[y][x] = CellState.ELECTRON_HEAD;
+		}	
+		else if(IsKeyDown(KeyboardKey.KEY_FOUR)) {
+			currentGeneration[y][x] = CellState.ELECTRON_TAIL;
+		}	
+	}
+}
+
 void draw(CellState[WIDTH][HEIGHT] currentGeneration) {
 	BeginDrawing();
 	ClearBackground(Colors.BLACK);
@@ -72,6 +96,14 @@ void draw(CellState[WIDTH][HEIGHT] currentGeneration) {
 		for(size_t x = 0; x < GRID_WIDTH; ++x) {
 			DrawRectangle(cast(int)(x * CELL_SIZE), cast(int)(y * CELL_SIZE), CELL_SIZE, CELL_SIZE, currentGeneration[y][x]);
 		}
+	}
+
+
+	Vector2 position = GetMousePosition();
+	const int y = cast(int)(position.y / CELL_SIZE);
+	const int x = cast(int)(position.x / CELL_SIZE);
+	if(y < GRID_HEIGHT && x < GRID_WIDTH) {
+		DrawRectangle(cast(int)(x * CELL_SIZE), cast(int)(y * CELL_SIZE), CELL_SIZE, CELL_SIZE, Color(255, 255, 255, 150));
 	}
 
 	EndDrawing();
@@ -100,13 +132,31 @@ void main() {
 
 	currentGeneration[8][13] = CellState.ELECTRON_HEAD;
 	currentGeneration[8][12] = CellState.ELECTRON_TAIL;
-
-	Thread.sleep(dur!("msecs")(100));
+	
+	bool pause = false;
+	float timerUpdate = 0.5f;
+	float timer = 0.0f;
 	while(!WindowShouldClose()) {
-		creatingNewGeneration(currentGeneration);
-		draw(currentGeneration);
+		if(timer >= timerUpdate && !pause) { 
+			creatingNewGeneration(currentGeneration);
+			timer = 0;
+		}
+		else {
+			timer += GetFrameTime();
+		}
 
-		Thread.sleep(dur!("msecs")(350));
+		if(IsKeyPressed(KeyboardKey.KEY_SPACE)) {
+			pause = !pause;
+		}
+		if(IsKeyPressed(KeyboardKey.KEY_UP) && timer < MAX_TIMER_UPDATE) {
+			timerUpdate += 0.1f;
+		}
+		if(IsKeyPressed(KeyboardKey.KEY_DOWN) && timer > MIN_TIMER_UPDATE) {
+			timerUpdate -= 0.1f;
+		}
+
+		editing(currentGeneration);
+		draw(currentGeneration);
 	}
 
 	CloseWindow();
